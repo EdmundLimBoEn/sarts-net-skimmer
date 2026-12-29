@@ -1,0 +1,21 @@
+[Unit]
+Description=Receive-only SARTS recorded net demo
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/.local/share/sarts-net-skimmer
+EnvironmentFile=-%h/.config/sarts-net-skimmer/openai.env
+Environment=HF_HUB_OFFLINE=1 OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1
+ExecStart=%h/.local/share/sarts-net-skimmer/.venv/bin/python -m skimmer serve --demo --host tailscale --port 8793
+ExecReload=/bin/kill -USR1 $MAINPID
+Restart=on-failure
+RestartSec=15
+Nice=8
+CPUQuota=300%
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

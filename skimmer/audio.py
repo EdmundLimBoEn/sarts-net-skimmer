@@ -75,7 +75,9 @@ def overs(samples: np.ndarray, gap_ms: int = 950) -> Iterator[tuple[float, np.nd
     for segment in get_speech_timestamps(
         samples,
         min_silence_duration_ms=gap_ms,
-        speech_pad_ms=180,
+        threshold=0.18,
+        neg_threshold=0.09,
+        speech_pad_ms=650,
         min_speech_duration_ms=250,
         max_speech_duration_s=180,
     ):

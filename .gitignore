@@ -11,3 +11,6 @@ __pycache__/
 *.sqlite*
 *.onnx*
 node_modules/
+dist/
+.gstack/
+openai.env

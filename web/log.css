@@ -1,0 +1,299 @@
+@font-face {
+  font-family: Plex;
+  src: url("../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Reader;
+  src: url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2");
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ground: #0e1113;
+  --line: #2b3133;
+  --ink: #e5e8e6;
+  --muted: #9ba6a6;
+  --signal: #95cbd5;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    16px/1.55 Plex,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+ol,
+p {
+  margin: 0;
+  padding: 0;
+}
+.wrap {
+  width: min(1140px, 90%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+header .wrap,
+.brand,
+.heading,
+.source,
+footer,
+.player,
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header .wrap {
+  height: 84px;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+.brand svg {
+  color: var(--signal);
+}
+.mode,
+.source,
+.note,
+.loghead,
+.duration,
+footer,
+small,
+.calls span,
+.player {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mode {
+  gap: 9px;
+}
+.mode::before {
+  content: "";
+  border: 1px solid var(--signal);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.heading {
+  margin-top: clamp(52px, 7vw, 92px);
+  align-items: baseline;
+}
+h1 {
+  font:
+    400 clamp(39px, 5.2vw, 68px)/1.1 Reader,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.source {
+  gap: 0;
+}
+.source time:not(:empty)::before {
+  content: "·";
+  margin: 0 10px;
+}
+.note {
+  margin: 5px 0 56px;
+  font-size: 16px;
+  color: var(--signal);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 11% 16% minmax(0, 1fr) 230px;
+  column-gap: 20px;
+  align-items: baseline;
+}
+.loghead {
+  padding: 0 0 14px;
+}
+li {
+  list-style: none;
+  border-top: 1px solid var(--line);
+  padding: 30px 0;
+}
+li time,
+.duration {
+  font:
+    14px Mono,
+    monospace;
+  color: var(--muted);
+}
+.calls {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+strong {
+  font:
+    21px/1.15 Mono,
+    monospace;
+  color: var(--signal);
+}
+small {
+  font-size: 13px;
+  margin-top: 4px;
+}
+small + strong {
+  margin-top: 16px;
+}
+li p {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+}
+.player {
+  align-self: center;
+  gap: 14px;
+}
+.duration {
+  font-size: 13px;
+  min-width: 4ch;
+  text-align: right;
+}
+button {
+  background: none;
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--signal);
+  flex: none;
+}
+button::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 10px solid;
+  border-block: 6px solid transparent;
+  margin-left: 3px;
+}
+button.playing::before {
+  width: 4px;
+  height: 12px;
+  border: 0;
+  border-inline: 3px solid;
+  margin: 0;
+}
+button:hover,
+button.playing {
+  background: var(--signal);
+  color: var(--ground);
+}
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  height: 34px;
+}
+.wave i {
+  width: 1.5px;
+  background: var(--muted);
+  opacity: 0.68;
+}
+.wave .elapsed {
+  background: var(--signal);
+  opacity: 1;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 56px;
+}
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 90px 125px 1fr;
+  }
+  .loghead span:last-child {
+    display: none;
+  }
+  .player {
+    grid-column: 3;
+    margin-top: 16px;
+    width: min(100%, 270px);
+  }
+  .heading {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note {
+    margin-bottom: 38px;
+  }
+}
+@media (max-width: 640px) {
+  .wrap {
+    width: 88%;
+  }
+  header .wrap {
+    height: 68px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .mode,
+  .source {
+    font-size: 13px;
+  }
+  .grid {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+  .loghead {
+    display: none;
+  }
+  li {
+    padding: 25px 0;
+  }
+  li time {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  li time::after {
+    content: " SGT";
+    font-size: 12px;
+  }
+  .calls {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  li p,
+  .player {
+    grid-column: 1/-1;
+  }
+  .player {
+    margin: 0;
+    width: 100%;
+  }
+  .wave i {
+    width: 2px;
+  }
+  .note {
+    font-size: 15px;
+    margin-bottom: 30px;
+  }
+}
