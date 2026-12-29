@@ -16,9 +16,13 @@ class Transcriber(Protocol):
 
 
 class Local:
-    def __init__(self, model: str = "small.en"):
+    def __init__(self, model: str = "small.en", *, offline: bool = False):
         self.model = WhisperModel(
-            model, device="cpu", compute_type="int8", cpu_threads=3
+            model,
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=3,
+            local_files_only=offline,
         )
 
     def transcribe(self, samples: np.ndarray) -> str:

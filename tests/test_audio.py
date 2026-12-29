@@ -3,7 +3,7 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from skimmer.audio import RATE, AllStar, DirectFeed, EchoLink, Recording, overs, wav
+from skimmer.audio import RATE, AllStar, DirectFeed, Recording, overs, wav
 from skimmer.speech import OpenAISpeech
 
 
@@ -15,7 +15,7 @@ def test_file_and_silence(tmp_path):
     assert list(overs(samples)) == []
 
 
-@pytest.mark.parametrize("source", [EchoLink, AllStar, DirectFeed])
+@pytest.mark.parametrize("source", [AllStar, DirectFeed])
 def test_disabled(source):
     with pytest.raises(NotImplementedError):
         source().read()

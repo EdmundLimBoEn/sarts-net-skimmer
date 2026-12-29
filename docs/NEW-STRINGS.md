@@ -48,3 +48,29 @@ All interface wording is provisional. Times, dates, call signs, percentages, dur
 - Processing stopped (RuntimeError).
 - Expected a 22.05 kHz voice
 - No overs detected
+
+## Hoseline draft copy
+
+| Location | Draft wording |
+| --- | --- |
+| Source | Hoseline · TG 525 / Offline test · TG 525 |
+| Origin | Hoseline / DMR 5250001 |
+| Heading | Source check |
+| Cross-check | Speech agrees / Speech suggests 9V1ABC / No spoken call detected |
+| Fallback | Possible bridge · 9V1RS / Possible bridge / From speech / Speaker unknown |
+| Startup | Preparing the player… |
+| Listening | Listening on TG 525 · Audio is not saved. |
+| Simulation | Playing synthetic overs… |
+| Done | Listening finished · 1 over / Listening finished · 2 overs |
+| Failure | Listening stopped. Check the player and audio sink. |
+
+- Play synthetic traffic offline through the live receiver.
+- Stop listening after this many seconds.
+- Treat this call or DMR ID as a bridge.
+- Choose a valid talkgroup with --tg.
+- Hoseline uses local speech, current time, no audio storage and a positive listening duration.
+- Choose Hoseline to use the live input options.
+- The private audio sink did not start.
+- Check the selected talkgroup and player state.
+- Play
+- Stop player

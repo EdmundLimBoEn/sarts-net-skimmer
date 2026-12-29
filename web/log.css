@@ -297,3 +297,22 @@ footer {
     margin-bottom: 30px;
   }
 }
+.attribution {
+  display: flex;
+  flex-direction: column;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .attribution {
+    grid-column: 3;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .attribution {
+    grid-column: 1/-1;
+    margin-top: 0;
+  }
+}

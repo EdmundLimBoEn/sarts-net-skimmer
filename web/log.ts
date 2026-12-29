@@ -1,6 +1,12 @@
 import "./log.css";
 
+type Network = {
+  call: string;
+  dmr: string;
+  status: "bridge" | "speech" | "confirmed" | "different" | "network";
+};
 type Over = {
+  network: Network | null;
   time: string;
   calls: { call: string; heard: string; confidence: number }[];
   text: string;
@@ -10,6 +16,7 @@ type Over = {
 type Log = {
   session: string;
   demo: boolean;
+  live: { tg: number; dry: boolean; stats: { started?: number } } | null;
   rows: Over[];
   status: "processing" | "complete" | "failed";
 };
@@ -97,19 +104,37 @@ function render(row: Over, index: number) {
   time.dateTime = row.time;
   time.title = calendar.format(new Date(row.time)) + " SGT";
   const calls = tag("div", "", "calls");
-  for (const hit of row.calls) {
-    const score = Math.round(hit.confidence * 100) + "% match";
-    calls.append(tag("strong", hit.call), tag("small", score));
-    if (hit.heard !== hit.call)
-      calls.append(tag("small", "Heard as " + hit.heard));
+  const net = row.network;
+  const direct = net && net.status !== "speech" && net.status !== "bridge";
+  if (direct) calls.append(tag("strong", net.call), tag("small", "Hoseline"));
+  else
+    for (const hit of row.calls) {
+      const score = Math.round(hit.confidence * 100) + "% match";
+      calls.append(tag("strong", hit.call), tag("small", score));
+      if (hit.heard !== hit.call)
+        calls.append(tag("small", "Heard as " + hit.heard));
+    }
+  if (!direct && !row.calls.length) calls.append(tag("span", "No call heard"));
+  const detail = net ? tag("div", "", "attribution") : player(row, index, when);
+  if (net) {
+    if (net.status === "bridge")
+      detail.append(
+        tag(
+          "span",
+          net.call ? "Possible bridge · " + net.call : "Possible bridge",
+        ),
+      );
+    if (net.dmr) detail.append(tag("span", "DMR " + net.dmr));
+    const state = {
+      confirmed: "Speech agrees",
+      different: "Speech suggests " + row.calls.map((h) => h.call).join(", "),
+      network: "No spoken call detected",
+      bridge: row.calls.length ? "From speech" : "Speaker unknown",
+      speech: row.calls.length ? "From speech" : "Speaker unknown",
+    };
+    detail.append(tag("span", state[net.status]));
   }
-  if (!row.calls.length) calls.append(tag("span", "No call heard"));
-  li.append(
-    time,
-    calls,
-    tag("p", row.text || "Speech unclear"),
-    player(row, index, when),
-  );
+  li.append(time, calls, tag("p", row.text || "Speech unclear"), detail);
   return li;
 }
 
@@ -128,7 +153,13 @@ function show(data: Log) {
     log.replaceChildren();
     session = data.session;
   }
-  get("source").textContent = data.demo ? "Synthetic recording" : "Recording";
+  const live = data.live;
+  get("source").textContent = live
+    ? (live.dry ? "Offline test" : "Hoseline") + " · TG " + live.tg
+    : data.demo
+      ? "Synthetic recording"
+      : "Recording";
+  get("detail").textContent = live ? "Source check" : "Audio";
   const n = data.rows.length;
   get("date").textContent = n
     ? calendar.format(new Date(data.rows[0].time))
@@ -149,6 +180,17 @@ function show(data: Log) {
         : n
           ? n + (n === 1 ? " over" : " overs")
           : "No speech detected in this recording.";
+  if (live)
+    get("status").textContent =
+      data.status === "failed"
+        ? "Listening stopped. Check the player and audio sink."
+        : data.status === "complete"
+          ? "Listening finished · " + n + (n === 1 ? " over" : " overs")
+          : !live.stats.started
+            ? "Preparing the player…"
+            : live.dry
+              ? "Playing synthetic overs…"
+              : "Listening on TG " + live.tg + " · Audio is not saved.";
   get("connection").textContent = "";
 }
 

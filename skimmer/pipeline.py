@@ -15,6 +15,7 @@ class Over:
     calls: list[Match]
     latency: float
     clip: bytes
+    network: dict[str, str] | None = None
 
 
 def analyze(

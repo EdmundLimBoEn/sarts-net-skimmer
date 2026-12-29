@@ -28,6 +28,7 @@ class Session:
         self.retain_seconds = retain_seconds
         self.id = uuid4().hex
         self.rows = []
+        self.live = None
         self.clips = {}
         self.purged = False
         self.status = "processing"
@@ -35,7 +36,7 @@ class Session:
     def add(self, over: Over):
         index = len(self.rows)
         peaks = []
-        if not self.purged:
+        if not self.purged and not self.live and over.clip:
             samples = np.frombuffer(over.clip, dtype="<i2", offset=44).astype(float)
             peaks = [
                 float(np.abs(chunk).max(initial=0))
@@ -48,6 +49,7 @@ class Session:
             {
                 "time": (self.start + timedelta(seconds=over.start)).isoformat(),
                 "text": over.text,
+                "network": over.network,
                 "calls": [asdict(c) for c in over.calls],
                 "duration": over.duration,
                 "peaks": peaks,
@@ -74,6 +76,7 @@ class Session:
             {
                 "session": self.id,
                 "demo": self.demo,
+                "live": self.live,
                 "status": self.status,
                 "rows": self.rows,
             }
@@ -90,9 +93,18 @@ class Session:
 def application(session: Session, iterable):
     async def process():
         try:
-            while (over := await asyncio.to_thread(next, iterable, None)) is not None:
-                session.add(over)
-                del over
+            if session.live:
+                async for over in iterable:
+                    session.start = datetime.fromtimestamp(
+                        session.live["stats"]["started"], SGT
+                    )
+                    session.add(over)
+            else:
+                while (
+                    over := await asyncio.to_thread(next, iterable, None)
+                ) is not None:
+                    session.add(over)
+                    del over
             session.status = "complete"
         except Exception as error:  # noqa: BLE001 - hide upstream exception bodies from logs
             session.status = "failed"

@@ -90,7 +90,8 @@ def extract(text: str, known: set[str]) -> list[Match]:
     text = re.sub(r"(?<![a-z])x[ -]ray\b", " xray", text, flags=re.IGNORECASE)
     text = re.sub(r"\bfox[ -]trot\b", "foxtrot", text, flags=re.IGNORECASE)
     # Keep compact calls atomic so a rejected prefix cannot yield a valid substring.
-    tokens = [symbol(t) for t in re.findall("[a-zA-Z0-9]+", text)]
+    words = re.findall("[a-zA-Z0-9]+", text)
+    tokens = [symbol(t) for t in words]
     found = {}
     i = 0
     while i < len(tokens):
@@ -103,7 +104,9 @@ def extract(text: str, known: set[str]) -> list[Match]:
             hit = validate(candidate, known)
             if hit:
                 best = hit, j + 1
-                if i == j and CALL.fullmatch(tokens[i]):
+                if i == j and (
+                    j + 1 == len(words) or words[j + 1].lower() not in SYMBOLS
+                ):
                     break
         if best:
             hit, i = best

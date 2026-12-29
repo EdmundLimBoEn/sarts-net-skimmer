@@ -1,12 +1,11 @@
 # Net skimmer
 
-A receive-only log for Singapore Amateur Radio Transmitting Society (SARTS) repeater net recordings. A browser polls every two seconds for new overs, Singapore times, suggested call signs, transcripts and playable clips.
+A receive-only log for Singapore Amateur Radio Transmitting Society (SARTS) repeater nets. The browser updates every two seconds. File sessions can play recorded clips. Opt-in Hoseline sessions show only transcripts and metadata.
 
 ## Operating constraints
 
 - Receive only. Never transmit, key up, send audio to a radio or use PTT. There is no TX path.
-- Never log in to EchoLink as bare K0EDL. Edmund uses it himself. EchoLink limits simultaneous use of a call sign and allows one login per public IP, so a home node on edserve could also clash.
-- EchoLink 9V1RS-R #288051, AllStar 557661 and the direct stream are inert stubs. Do not connect to EchoLink or AllStar. A direct feed from the owners or a separately validated K0EDL-L remains undecided.
+- Live listening is off by default. Use only the public Hoseline player. AllStar and the direct feed remain disabled. Do not relay traffic or connect to other radio networks.
 - Use authorized recordings. Only explicitly selecting OpenAI uploads clips to the [transcription API](https://developers.openai.com/api/docs/guides/speech-to-text/). Never publish the web service outside the tailnet.
 
 ## Run a recording
@@ -32,8 +31,19 @@ On a Linux host with Tailscale and user systemd, run `./deploy/install.sh`. It b
 
 The session lasts until the server exits. Stopping it drops all in-memory clips and transcripts. Use `--retain-seconds 600` to expire individual clips sooner. Run `uv run python -m skimmer purge` to drop playback immediately for the whole service session, including subsequent overs. For a foreground process send SIGUSR1 or stop it. Purging leaves caller-owned input files and any copies already obtained by clients or the API provider outside its scope.
 
-## Future feed
+## Optional Hoseline input
 
-Once the feed is approved, implement the read side in [audio.py](skimmer/audio.py). Supply finite mono 16 kHz float32 windows, preserve sample offsets and carry the unfinished over between windows before passing completed speech to the existing transcriber. The current pipeline reads one finite file. Keep the source free of radio control or audio output methods.
+Use the [public TG 525 player](https://hose.brandmeister.network/?subscribe=525) for a private, approved listening session. Check [the policy notes](docs/HOSELINE.md) first. After the regular setup above, install PulseAudio and its utilities on Linux, cache Chromium and the local model, then run one command at a time.
+
+```sh
+uv run playwright install chromium
+uv run python -c 'from skimmer.speech import Local; Local()'
+# Offline test needs the demo voices from docs/VERIFICATION.md
+uv run python -m skimmer serve --source hoseline --tg 525 --dry-run
+# Explicit live session, three minutes
+uv run python -m skimmer serve --source hoseline --tg 525 --seconds 180
+```
+
+The default web address is loopback. Omit `--seconds` to listen until Ctrl+C. A timed run closes the browser and sink, leaving the text log until you stop the process. Use repeated `--bridge` options for known gateway calls or numeric IDs. No live audio is saved or exposed for playback. The installed demo stays on synthetic recordings.
 
 See [verification and voice credits](docs/VERIFICATION.md) and [draft copy](docs/NEW-STRINGS.md).
