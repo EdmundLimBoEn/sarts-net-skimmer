@@ -36,6 +36,23 @@ def main():
     serve = commands.add_parser("serve", help="Start a recording session.")
     source = serve.add_mutually_exclusive_group(required=True)
     source.add_argument("--file", type=Path)
+    source.add_argument("--source", choices=["hoseline"])
+    serve.add_argument("--tg", type=int)
+    serve.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Play synthetic traffic offline through the live receiver.",
+    )
+    serve.add_argument(
+        "--seconds", type=int, help="Stop listening after this many seconds."
+    )
+    serve.add_argument(
+        "--bridge",
+        action="append",
+        type=str.upper,
+        default=[],
+        help="Treat this call or DMR ID as a bridge.",
+    )
     source.add_argument(
         "--demo", action="store_true", help="Generate a short synthetic recording."
     )
@@ -64,6 +81,20 @@ def main():
             ["systemctl", "--user", "reload", "sarts-net-skimmer.service"], check=True
         )
         return
+    if args.source:
+        if args.tg is None or not 1 <= args.tg <= 16777215:
+            parser.error("Choose a valid talkgroup with --tg.")
+        if (
+            args.backend == "openai"
+            or args.start
+            or args.retain_seconds is not None
+            or (args.seconds is not None and args.seconds < 1)
+        ):
+            parser.error(
+                "Hoseline uses local speech, current time, no audio storage and a positive listening duration."
+            )
+    elif args.tg is not None or args.dry_run or args.seconds is not None or args.bridge:
+        parser.error("Choose Hoseline to use the live input options.")
     if args.host == "tailscale":
         address = subprocess.check_output(["tailscale", "ip", "-4"], text=True).strip()
         args.host = str(IPv4Address(address))
@@ -81,8 +112,15 @@ def main():
     if not start.tzinfo:
         start = start.replace(tzinfo=SGT)
     session = Session(start, args.demo, args.retain_seconds)
+    if args.source:
+        from .hoseline import Hoseline
+
+        stream = Hoseline(args)
+        session.live = {"tg": args.tg, "dry": args.dry_run, "stats": stream.stats}
+    else:
+        stream = run(args)
     uvicorn.run(
-        application(session, run(args)),
+        application(session, stream),
         host=str(args.host),
         port=args.port,
         access_log=False,

@@ -49,10 +49,6 @@ class DisabledInput:
         raise NotImplementedError("Live reception is disabled. Choose a recording.")
 
 
-class EchoLink(DisabledInput):
-    """9V1RS-R #288051. No login or connection."""
-
-
 class AllStar(DisabledInput):
     """Node 557661. No connection."""
 
