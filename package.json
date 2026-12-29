@@ -1,0 +1,16 @@
+{
+  "name": "sarts-net-skimmer",
+  "private": true,
+  "scripts": {
+    "build": "bun build ./web/log.ts --outdir ./dist --minify",
+    "check": "tsc --noEmit --strict --target es2022 --module preserve web/log.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5",
+    "@fontsource/ibm-plex-mono": "^5",
+    "@fontsource-variable/newsreader": "^5"
+  },
+  "devDependencies": {
+    "typescript": "^5.9"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Net skimmer · SARTS repeater net</title>
+    <link rel="stylesheet" href="/assets/log.css" />
+    <script type="module" src="/assets/log.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg
+            width="34"
+            height="28"
+            viewBox="0 0 34 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12v4m5-9v14m5-18v22m5-15v8m5-13v18m5-14v10m5-7v4" />
+          </svg>
+          Net skimmer
+        </div>
+        <div class="mode">Receive only</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>SARTS repeater net</h1>
+        <div class="source">
+          <span id="source"></span><time id="date"></time>
+        </div>
+      </div>
+      <p class="note">This net is being transcribed for a test.</p>
+      <div class="loghead grid" aria-hidden="true">
+        <span>Time (SGT)</span><span>Call sign</span><span>Transcript</span
+        ><span>Audio</span>
+      </div>
+      <ol id="log" aria-label="Recorded overs" aria-live="polite"></ol>
+      <footer>
+        <span id="status" role="status">Loading the recording…</span>
+        <span id="connection" role="status"></span>
+      </footer>
+    </main>
+  </body>
+</html>

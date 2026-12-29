@@ -21,7 +21,8 @@ def test_disabled(source):
         source().read()
 
 
-def test_missing_key(monkeypatch):
+def test_missing_key(monkeypatch, tmp_path):
+    monkeypatch.setattr("skimmer.speech.KEY_FILE", tmp_path / "absent")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(RuntimeError):
         OpenAISpeech()
@@ -37,3 +38,15 @@ def test_api(monkeypatch):
         assert args["model"] == "gpt-4o-transcribe"
         assert args["file"][1][:4] == b"RIFF"
         assert len(args["file"][1]) == 44 + RATE * 2
+
+
+def test_file_key(monkeypatch, tmp_path):
+    from skimmer.speech import api_key
+
+    path = tmp_path / "mock.env"
+    path.write_text("OPENAI_API_KEY=mock-file-value\n")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("skimmer.speech.KEY_FILE", path)
+    assert api_key() == "mock-file-value"
+    monkeypatch.setenv("OPENAI_API_KEY", "mock-environment")
+    assert api_key() == "mock-environment"
