@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from string import ascii_uppercase
 
-PREFIX = r"(?:9V[01]|9[MW]\d|Y[B-H]\d|J[A-S]\d|V[KRU]\d|HS\d|E2\d|DU\d|BV\d|ZL\d|[KNW]\d|A[A-L]\d|[KNW][A-Z]\d|[GM]\d)"
+PREFIX = r"(?:9V[01]|9[MW]\d|Y[B-H]\d|J[A-S]\d|V[KRU]\d|HS\d|E2\d|DU\d|BV\d|ZL\d|[KNW]\d|A[A-L]\d|[KNW][A-Z]\d|D[A-R]\d|[GM]\d)"
 CALL = re.compile(rf"({PREFIX})([A-Z]{{1,3}})")
 PHONETICS = "alpha bravo charlie delta echo foxtrot golf hotel india juliett kilo lima mike november oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu"
 DIGITS = "zero one two three four five six seven eight nine"
@@ -22,6 +22,8 @@ SYMBOLS = {
     "victa": "V",
     "vee": "V",
     "kay": "K",
+    "wun": "1",
+    "fower": "4",
     "niner": "9",
     "tree": "3",
     "fife": "5",
@@ -115,3 +117,44 @@ def extract(text: str, known: set[str]) -> list[Match]:
         else:
             i += 1
     return list(found.values())
+
+
+# Recover a missing or misheard letter only with a complete phonetic suffix
+# and matching digits from an independently heard call in this session.
+FRAGMENT = re.compile(
+    r"\b(9[ .-]*(?:[0-9][ .-]*)?[0-9])\b[ ,.-]+"
+    r"([a-z]+)[ ,.-]+([a-z]+)[ ,.-]+(x[ -]ray|[a-z]+)\b",
+    re.IGNORECASE,
+)
+
+
+def fragments(text: str) -> list[str]:
+    result = []
+    for prefix, *words in FRAGMENT.findall(text):
+        letters = [SYMBOLS.get(re.sub("[ -]", "", w.lower()), "") for w in words]
+        if all(letter.isalpha() for letter in letters):
+            result.append(re.sub(r"\D", "", prefix) + "".join(letters))
+    return result
+
+
+def resolve(hits: list[Match], partials: list[str], seen: set[str]) -> list[Match]:
+    result = {}
+    for hit in hits:
+        options = {c for c in seen if c.startswith(hit.call) or c == "9" + hit.call}
+        fullest = {
+            c
+            for c in options
+            if not any(
+                c != other and (other.startswith(c) or other == "9" + c)
+                for other in options
+            )
+        }
+        if len(fullest) == 1 and hit.call not in fullest:
+            hit = Match(fullest.pop(), 0.55, hit.heard)
+        if hit.call not in result or hit.confidence > result[hit.call].confidence:
+            result[hit.call] = hit
+    for part in partials:
+        options = [c for c in seen if c[0] == part[0] and c.endswith(part[-4:])]
+        if len(options) == 1:
+            result.setdefault(options[0], Match(options[0], 0.5, part))
+    return list(result.values())

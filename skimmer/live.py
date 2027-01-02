@@ -9,6 +9,7 @@ import numpy as np
 from .audio import RATE, overs
 from .calls import Match, extract
 from .pipeline import Over
+from .quality import flag
 from .speech import Transcriber
 
 FRAME = RATE // 10
@@ -97,6 +98,7 @@ class Splitter:
 
 
 def attribute(source: Sender | None, heard: list[Match], bridges: set[str]):
+    bridges = bridges | {"9V1RS", "525001"}
     call = source.call if source else ""
     dmr = source.dmr if source else ""
     bridge = bool(
@@ -130,7 +132,15 @@ def recognize(
     for offset, samples in parts:
         begin = perf_counter()
         text = engine.transcribe(samples) if np.max(np.abs(samples)) > 0.002 else ""
-        meta, hits = attribute(tx.sender, extract(text, known), bridges)
+        text = text.strip()
+        if not text:
+            continue
+        reason = flag(text)
+        meta, hits = attribute(
+            tx.sender, [] if reason else extract(text, known), bridges
+        )
+        if reason:
+            meta["flag"] = reason
         results.append(
             Over(
                 tx.start + offset,

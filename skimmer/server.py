@@ -16,6 +16,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from .calls import fragments, resolve
 from .pipeline import Over
 
 SGT = ZoneInfo("Asia/Singapore")
@@ -29,6 +30,8 @@ class Session:
         self.id = uuid4().hex
         self.rows = []
         self.live = None
+        self.seen = set()
+        self.spoken = {}
         self.clips = {}
         self.purged = False
         self.status = "processing"
@@ -55,6 +58,30 @@ class Session:
                 "peaks": peaks,
             }
         )
+
+        if over.network and not over.network.get("flag"):
+            partials = fragments(over.text)
+            if not over.calls and not partials:
+                return
+            self.spoken[index] = over.calls, partials
+            previous = len(self.seen)
+            self.seen.update(hit.call for hit in over.calls)
+            # Revisit earlier guesses when a new call completes or disambiguates one.
+            for i in self.spoken if len(self.seen) != previous else [index]:
+                row = self.rows[i]
+                hits = resolve(*self.spoken[i], self.seen)
+                row["calls"] = [asdict(hit) for hit in hits]
+                network = row["network"]
+                if network["status"] in ("bridge", "speech"):
+                    network["primary"] = hits[0].call if len(hits) == 1 else ""
+                elif not hits:
+                    network["status"] = "network"
+                else:
+                    network["status"] = (
+                        "confirmed"
+                        if any(h.call == network["call"] for h in hits)
+                        else "different"
+                    )
 
     def purge(self):
         self.purged = True
