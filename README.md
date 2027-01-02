@@ -47,3 +47,11 @@ uv run python -m skimmer serve --source hoseline --tg 525 --seconds 180
 The default web address is loopback. Omit `--seconds` to listen until Ctrl+C. A timed run closes the browser and sink, leaving the text log until you stop the process. Use repeated `--bridge` options for known gateway calls or numeric IDs. No live audio is saved or exposed for playback. The installed demo stays on synthetic recordings.
 
 See [verification and voice credits](docs/VERIFICATION.md) and [draft copy](docs/NEW-STRINGS.md).
+
+### Live transcript quality
+
+Silero VAD gates local decoding. Empty results are discarded. Suspected boilerplate and loops stay in the text log for review under **Show flagged overs** and do not seed calls. Trustworthy speech can still be misclassified, especially through a noisy bridge.
+
+The [ITU call sign series](https://www.itu.int/en/ITU-R/terrestrial/fmd/Pages/call_sign_series.aspx) include DA–DR for Germany and G for the UK. “Delta Golf 1 Sierra Romeo” gives DG1SR because Delta is part of a valid prefix. G1SR would omit a spoken letter. Neither reading establishes an assignment.
+
+Within a live session, a unique longer call can complete a short suffix or a missing leading 9. A damaged numeric prefix can match a previously or subsequently heard call only with both outer digits and all three phonetic suffix letters. New conflicting evidence can undo a guess. The original text stays unchanged. The bridge call and ID identify the source only. Multiple spoken calls leave the primary operator unknown.

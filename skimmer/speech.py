@@ -5,7 +5,7 @@ from typing import Protocol
 import numpy as np
 from faster_whisper import WhisperModel
 
-from .audio import wav
+from .audio import overs, wav
 from .calls import PHONETICS
 
 PROMPT = "Singapore amateur radio repeater net. Stations check in using call signs, digits and the NATO phonetic alphabet. Net control, over."
@@ -26,8 +26,11 @@ class Local:
         )
 
     def transcribe(self, samples: np.ndarray) -> str:
+        voiced = [chunk for _, chunk in overs(samples)]
+        if not voiced:
+            return ""
         segments, _ = self.model.transcribe(
-            samples,
+            np.concatenate(voiced),
             language="en",
             initial_prompt=PROMPT
             + " "
@@ -36,8 +39,15 @@ class Local:
             beam_size=3,
             temperature=0,
             condition_on_previous_text=False,
+            no_speech_threshold=0.6,
+            log_prob_threshold=-0.9,
         )
-        return " ".join(s.text.strip() for s in segments).strip()
+        return " ".join(
+            s.text.strip()
+            for s in segments
+            if s.avg_logprob >= -1.2
+            and not (s.no_speech_prob > 0.6 and s.avg_logprob < -0.9)
+        ).strip()
 
 
 KEY_FILE = Path.home() / ".config/sarts-net-skimmer/openai.env"

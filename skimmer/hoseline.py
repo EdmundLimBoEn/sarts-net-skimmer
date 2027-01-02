@@ -199,7 +199,7 @@ class Hoseline:
             group.create_task(produce())
             while (tx := await queue.get()) is not None:
                 rows = await asyncio.to_thread(
-                    recognize, tx, engine, known, {"9V1RS", *args.bridge}
+                    recognize, tx, engine, known, set(args.bridge)
                 )
                 del tx
                 for row in rows:

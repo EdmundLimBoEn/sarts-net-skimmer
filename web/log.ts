@@ -1,6 +1,7 @@
 import "./log.css";
 
 type Network = {
+  flag?: string;
   call: string;
   dmr: string;
   status: "bridge" | "speech" | "confirmed" | "different" | "network";
@@ -32,6 +33,12 @@ function tag<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 const log = get("log");
+const reveal = get("show-flagged") as HTMLInputElement;
+reveal.onchange = () => {
+  log.querySelectorAll<HTMLElement>("[data-flag]").forEach(item => {
+    item.hidden = !reveal.checked;
+  });
+};
 let session = "";
 let playing: HTMLAudioElement | undefined;
 const clock = new Intl.DateTimeFormat("en-GB", {
@@ -110,13 +117,18 @@ function render(row: Over, index: number) {
   else
     for (const hit of row.calls) {
       const score = Math.round(hit.confidence * 100) + "% match";
-      calls.append(tag("strong", hit.call), tag("small", score));
+      calls.append(tag("strong", hit.call), tag("small", net?.status === "bridge" ? "Guess · " + score : score));
       if (hit.heard !== hit.call)
         calls.append(tag("small", "Heard as " + hit.heard));
     }
   if (!direct && !row.calls.length) calls.append(tag("span", "No call heard"));
   const detail = net ? tag("div", "", "attribution") : player(row, index, when);
   if (net) {
+    if (net.flag) {
+      li.dataset.flag = net.flag;
+      li.hidden = !reveal.checked;
+      detail.append(tag("strong", net.flag));
+    }
     if (net.status === "bridge")
       detail.append(
         tag(
@@ -152,6 +164,7 @@ function show(data: Log) {
     Array.from(log.children).forEach(release);
     log.replaceChildren();
     session = data.session;
+    reveal.checked = false;
   }
   const live = data.live;
   get("source").textContent = live
@@ -164,13 +177,19 @@ function show(data: Log) {
   get("date").textContent = n
     ? calendar.format(new Date(data.rows[0].time))
     : "";
+  const flagged = data.rows.filter(row => row.network?.flag).length;
+  get("flag-control").hidden = !flagged;
+  get("flag-count").textContent = "(" + flagged + ")";
   data.rows.forEach((row, i) => {
     const old = log.children[i];
-    if (!old) log.append(render(row, i));
-    else if (!row.peaks.length && old.querySelector("audio, button")) {
+    const key = JSON.stringify([row.calls, row.network, row.peaks.length]);
+    if (old?.getAttribute("data-key") === key) return;
+    const item = render(row, i);
+    item.dataset.key = key;
+    if (old) {
       release(old);
-      old.replaceWith(render(row, i));
-    }
+      old.replaceWith(item);
+    } else log.append(item);
   });
   get("status").textContent =
     data.status === "failed"

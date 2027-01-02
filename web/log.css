@@ -316,3 +316,7 @@ footer {
     margin-top: 0;
   }
 }
+
+#log [hidden] {
+  display: none;
+}
